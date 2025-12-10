@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<h:head>
+    <title>Administración de Usuarios</title>
+</h:head>
+<h:body style="background-color:#18171c; color:white; font-family: Arial, sans-serif;">
+<f:metadata>
+    <f:viewAction action="#{UsuariosBean.validarSesion}"/>
+</f:metadata>
+<h:form id="formUsuarios">
+    <h2>Usuarios</h2>
+
+    <p:commandButton value="Nuevo" icon="pi pi-plus"
+                     onclick="PF('dlgUsuario').show();return false;"
+                     update=":formUsuarios:dlgUsuario" />
+
+    <p:commandButton value="Ir a videos"
+                     action="#{UsuariosBean.irAGestionVideos}"/>
+
+    <p:commandButton value="Cerrar sesión"
+                     action="#{UsuariosBean.cerrarSesion}"/>
+
+    <p:dataTable id="tablaUsuarios" value="#{UsuariosBean.items}" var="u"
+                 paginator="true" rows="10">
+
+        <p:column headerText="ID">
+            <h:outputText value="#{u.id}" />
+        </p:column>
+        <p:column headerText="Usuario">
+            <h:outputText value="#{u.usuario}" />
+        </p:column>
+        <p:column headerText="Nombre">
+            <h:outputText value="#{u.nombre}" />
+        </p:column>
+
+        <p:column headerText="Acciones">
+            <p:commandButton icon="pi pi-pencil" title="Editar"
+                             update=":formUsuarios:dlgUsuario"
+                             oncomplete="PF('dlgUsuario').show()"
+                             actionListener="#{UsuariosBean.setSelectedUsuario(u)}" />
+            <p:commandButton icon="pi pi-trash" title="Eliminar"
+                             actionListener="#{UsuariosBean.eliminarUsuario(u)}"
+                             update="tablaUsuarios" style="margin-left:4px" />
+        </p:column>
+    </p:dataTable>
+
+    <p:dialog id="dlgUsuario" widgetVar="dlgUsuario" header="Usuario"
+              modal="true" closable="true" resizable="false">
+        <h:panelGrid columns="2" cellpadding="5">
+            <h:outputLabel for="user" value="Usuario:" />
+            <p:inputText id="user" value="#{UsuariosBean.selectedUsuario.usuario}" required="true" />
+
+            <h:outputLabel for="nombre" value="Nombre:" />
+            <p:inputText id="nombre" value="#{UsuariosBean.selectedUsuario.nombre}" required="true" />
+
+            <h:outputLabel for="pass" value="Contraseña:" />
+            <p:password id="pass" value="#{UsuariosBean.selectedUsuario.password}" required="true" />
+        </h:panelGrid>
+
+        <p:commandButton value="Guardar" icon="pi pi-check"
+                         actionListener="#{UsuariosBean.upsertUsuario}"
+                         update=":formUsuarios:tablaUsuarios"
+                         oncomplete="PF('dlgUsuario').hide()" />
+    </p:dialog>
+</h:form>
+</h:body>
+</html>

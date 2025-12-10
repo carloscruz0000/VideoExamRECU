@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<h:head>
+    <title>Gestión de Videos</title>
+</h:head>
+<h:body style="background-color:#18171c; color:white; font-family: Arial, sans-serif;">
+<f:metadata>
+    <f:viewAction action="#{UsuariosBean.validarSesion}"/>
+</f:metadata>
+<h:form id="formVideos">
+    <h2>Videoteca</h2>
+
+    <p:commandButton value="Nuevo video" icon="pi pi-plus"
+                     onclick="PF('dlgVideo').show();return false;"
+                     update=":formVideos:dlgVideo" />
+
+    <p:dataView id="dataView" value="#{VideosBean.items}" var="v"
+                layout="grid" rows="8"
+                paginator="true">
+
+        <p:panel style="width:260px; margin:8px;">
+            <h3><h:outputText value="#{v.titulo}" /></h3>
+            <h:outputText value="#{v.autor}" /><br/>
+            <h:outputText value="#{v.tema}" /><br/>
+            <h:outputText value="#{v.genero}" /><br/>
+            <h:outputText value="#{v.duracionMin} min" /><br/>
+
+            <p:commandButton value="Editar"
+                             update=":formVideos:dlgVideo"
+                             oncomplete="PF('dlgVideo').show()"
+                             actionListener="#{VideosBean.setSelectedVideo(v)}" />
+
+            <p:commandButton value="Eliminar"
+                             actionListener="#{VideosBean.eliminarVideo(v)}"
+                             update="dataView" />
+
+            <p:commandButton value="Preview"
+                             update=":formVideos:dlgPreview"
+                             oncomplete="PF('dlgPreview').show()"
+                             actionListener="#{VideosBean.setSelectedVideo(v)}" />
+        </p:panel>
+    </p:dataView>
+
+    <p:dialog id="dlgVideo" widgetVar="dlgVideo" header="Video"
+              modal="true" closable="true" resizable="false">
+        <h:panelGrid columns="2" cellpadding="5">
+            <h:outputLabel for="url" value="URL:" />
+            <p:inputText id="url" value="#{VideosBean.selectedVideo.url}" required="true" />
+
+            <h:outputLabel for="titulo" value="Título:" />
+            <p:inputText id="titulo" value="#{VideosBean.selectedVideo.titulo}" required="true" />
+
+            <h:outputLabel for="autor" value="Autor:" />
+            <p:inputText id="autor" value="#{VideosBean.selectedVideo.autor}" />
+
+            <h:outputLabel for="fecha" value="Fecha publicación:" />
+            <p:calendar id="fecha"
+                        value="#{VideosBean.selectedVideo.fechaPublicacion}"
+                        pattern="yyyy" showOn="button" />
+
+            <h:outputLabel for="tema" value="Tema:" />
+            <p:inputText id="tema" value="#{VideosBean.selectedVideo.tema}" />
+
+            <h:outputLabel for="genero" value="Género:" />
+            <p:inputText id="genero" value="#{VideosBean.selectedVideo.genero}" />
+
+            <h:outputLabel for="duracion" value="Duración (min):" />
+            <p:inputText id="duracion" value="#{VideosBean.selectedVideo.duracionMin}" />
+
+            <h:outputLabel for="disp" value="Disponible (S/N):" />
+            <p:inputText id="disp" value="#{VideosBean.selectedVideo.disponible}" />
+        </h:panelGrid>
+
+        <p:commandButton value="Guardar" icon="pi pi-check"
+                         actionListener="#{VideosBean.upsertVideo}"
+                         update=":formVideos:dataView"
+                         oncomplete="PF('dlgVideo').hide()" />
+    </p:dialog>
+
+    <p:dialog id="dlgPreview" widgetVar="dlgPreview" header="Preview"
+              modal="true" resizable="false" closable="true">
+        <p:video value="#{VideosBean.selectedVideo.url}"
+                 width="640" height="360"
+                 autoplay="true" />
+    </p:dialog>
+</h:form>
+</h:body>
+</html>
